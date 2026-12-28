@@ -1652,16 +1652,7 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       } else {
         trend = "現在介於推進與調整之間。把現況看清楚之後，下一步會比現在好選。";
       }
-      var hold = "";
-      if (hard.length) {
-        hold = "若讀起來偏重，先只記一句對你有用的，再把力氣放在下面那一步。";
-      } else {
-        hold = "帶著這個方向，選一件今天就能動手的小事就好。";
-      }
-      var revNote = revCount
-        ? "其中有 " + revCount + " 張逆位，多半表示能量受阻、延遲，或先轉向內在整理。"
-        : "這組牌都是正位，訊息來得比較直接。";
-      var next = "可以採取的下一步：" + nextText(focusCard, focus.reversed);
+      var next = nextText(focusCard, focus.reversed);
       if (mode !== "daily" && asked) {
         var info = analyzeQuestion(asked);
         var posLabel = positions[focusIndex].label;
@@ -1674,10 +1665,10 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
         } else {
           answer = openExplain(focusCard, focus.reversed, info, posLabel);
         }
-        next = "可以採取的下一步：" + questionNext(info, focusCard, focus.reversed, info.form === "yesno" ? cardVerdict(focusCard, focus.reversed, info) : "");
-        return [lead, answer, hold, revNote, next];
+        next = questionNext(info, focusCard, focus.reversed, info.form === "yesno" ? cardVerdict(focusCard, focus.reversed, info) : "");
+        return [lead, answer, next];
       }
-      return [lead, trend, hold, revNote, next];
+      return [lead, trend, next];
     }
 
     function renderOverall(container, drawn, positions, mode, asked) {
@@ -1756,14 +1747,15 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
         if (!data || typeof data.date !== "string") return null;
         if (data.date !== hkDate()) return null;
         if (typeof data.index !== "number" || data.index < 0 || data.index >= CARDS.length) return null;
-        return { index: data.index, reversed: !!data.reversed, revealed: true, date: data.date };
+        return { index: data.index, reversed: !!data.reversed, revealed: true, date: data.date, extraUsed: data.extraUsed === true };
       } catch (e) {
         return null;
       }
     }
 
-    function saveDaily(item) {
+    function saveDaily(item, extraUsed) {
       var payload = { date: hkDate(), index: item.index, reversed: !!item.reversed };
+      if (extraUsed) payload.extraUsed = true;
       try { localStorage.setItem(DAILY_KEY, JSON.stringify(payload)); } catch (e) {}
       return payload;
     }
@@ -1782,6 +1774,36 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       note.id = "daily-same-note";
       note.textContent = "香港時間 " + formatHkLabel(hkDate()) + "，這張牌會保留到今天結束。";
       box.appendChild(note);
+      if (!item.extraUsed) {
+        var actions = document.createElement("div");
+        actions.className = "actions";
+        var again = document.createElement("button");
+        again.type = "button";
+        again.className = "primary";
+        again.id = "redraw-daily";
+        again.textContent = "再抽一次";
+        again.addEventListener("click", function () {
+          var current = loadDaily();
+          if (!current || current.extraUsed) {
+            paintDaily();
+            return;
+          }
+          var drawn = shuffleDraw(1)[0];
+          var guard = 0;
+          while (drawn.index === current.index && guard < 20) {
+            drawn = shuffleDraw(1)[0];
+            guard++;
+          }
+          if (drawn.index === current.index) {
+            drawn.index = (current.index + 1) % CARDS.length;
+          }
+          drawn.revealed = true;
+          saveDaily(drawn, true);
+          paintDaily();
+        });
+        actions.appendChild(again);
+        box.appendChild(actions);
+      }
     }
 
     function paintDaily() {
@@ -1789,7 +1811,9 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       var board = $("daily-board");
       $("daily-result").innerHTML = "";
       if (saved) {
-        $("daily-hint").textContent = "今天你已經抽過牌。下面是今天的同一張，不會重新抽取。";
+        $("daily-hint").textContent = saved.extraUsed
+          ? "今天的再抽機會已經用過。下面是這次留下的牌，會保留到香港時間今天結束。"
+          : "今天你已經抽過牌。你還可以再抽一次；再抽之後，會以新抽出的那張為準。";
         renderSlots(board, [saved], [{ key: "daily", label: "今日的牌" }], function () {});
         renderDailyResult(saved);
         return;
