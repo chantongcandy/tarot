@@ -343,7 +343,7 @@
     <section id="view-question" class="panel hidden" aria-labelledby="q-title">
       <button class="backlink" type="button" data-home>← 返回三個入口</button>
       <h2 id="q-title" class="view-title">針對問題抽牌</h2>
-      <p class="hint">請先在心中想好你的問題。問題欄是選填：寫下來，解讀會扣住你寫的那句話；不寫也可以抽牌，維持心想問題後抽牌。選好牌陣後，逐張翻開。</p>
+      <p class="hint">請先在心中想好你的問題。問題欄是選填：寫下來，解讀會回應你寫的問題；不寫也可以抽牌，維持心想問題後抽牌。選好牌陣後，逐張翻開。</p>
       <div class="ask">
         <label for="asked-question">你的問題（選填）</label>
         <textarea id="asked-question" maxlength="200" rows="3" placeholder="例如：這份工作適合我繼續下去嗎？" autocomplete="off"></textarea>
@@ -1463,9 +1463,9 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
         if (v === "no") return "就和對方還有沒有機會和好來看，答案" + label + "。這不表示你不值得被好好對待。若和好暫時走不通，你仍可以先把自己安頓好，再決定要不要繼續靠近。";
         return "就和對方還有沒有機會和好來看，" + label + "。對方的心意或你們之間的條件還沒明朗，先看實際行動，而不是只靠猜測。";
       }
-      var subject = "就「" + info.topic + "」來看，";
+      var subject = "";
       if (v === "yes") return subject + "答案" + label + "。事情有可以推進的條件，下一步可以選一件具體的事去做。";
-      if (v === "no") return subject + "答案" + label + "。這不是把你問的事判成沒有出路，而是目前的條件比較不支持照原樣走下去。你可以換一個做法，或先保護自己再決定。";
+      if (v === "no") return subject + "答案" + label + "。目前的條件比較不支持照原樣走下去。你可以換一個做法，或先保護好自己，再決定下一步。";
       return subject + label + "。現在的訊號還不夠一邊倒，先補上缺少的資訊，再做決定。";
     }
 
@@ -1501,22 +1501,21 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
     }
 
     function openExplain(card, reversed, info, positionLabel) {
-      return "回到你問的「" + info.topic + "」，答案的方向是：" + gistOf(card, reversed, info) + "。依據是「" + positionLabel + "」的" + card.name + "（" + orientLabel(reversed) + "）。下一步請對準這件你問的事，選一個今天做得到的行動。";
+      return "答案的方向是：" + gistOf(card, reversed, info) + "。依據是「" + positionLabel + "」的" + card.name + "（" + orientLabel(reversed) + "）。下一步可以選一個今天做得到的行動。";
     }
 
     function positionRole(position, card, reversed, info) {
       var gist = gistOf(card, reversed, info);
-      var topic = info.topic;
       var key = position.key;
-      if (key === "answer") return "作為「給你的答案」，它直接回應「" + topic + "」：" + gist + "。";
-      if (key === "past") return "放在「過去」，它說明「" + topic + "」走到今天之前，" + gist + "。這是前情，用來理解現在，不是最後結論。";
-      if (key === "present") return "放在「現在」，它指出你此刻在「" + topic + "」上真正面對的是：" + gist + "。";
-      if (key === "future") return "放在「未來」，若沿著目前的方向走，「" + topic + "」較可能出現的是：" + gist + "。";
-      if (key === "cause") return "放在「原因」，「" + topic + "」會變成現在這樣，背後較相關的是：" + gist + "。";
-      if (key === "current") return "放在「現況」，你眼前在「" + topic + "」裡的位置是：" + gist + "。";
-      if (key === "subconscious") return "放在「潛意識」，你未必說出口、卻一直影響「" + topic + "」的是：" + gist + "。";
-      if (key === "outcome") return "放在「結果」，「" + topic + "」接下來較可能走向：" + gist + "。";
-      return "在「" + position.label + "」，它對「" + topic + "」的意思是：" + gist + "。";
+      if (key === "answer") return "作為「給你的答案」：" + gist + "。";
+      if (key === "past") return "放在「過去」，走到今天之前：" + gist + "。這是前情，用來理解現在，不是最後結論。";
+      if (key === "present") return "放在「現在」，你此刻真正面對的是：" + gist + "。";
+      if (key === "future") return "放在「未來」，若沿著目前的方向走，較可能出現的是：" + gist + "。";
+      if (key === "cause") return "放在「原因」，事情會變成現在這樣，背後較相關的是：" + gist + "。";
+      if (key === "current") return "放在「現況」，你眼前的位置是：" + gist + "。";
+      if (key === "subconscious") return "放在「潛意識」，你未必說出口、卻一直在影響的是：" + gist + "。";
+      if (key === "outcome") return "放在「結果」，接下來較可能走向：" + gist + "。";
+      return "在「" + position.label + "」：" + gist + "。";
     }
 
     function questionNext(info, card, reversed, verdict) {
@@ -1529,23 +1528,22 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       if (info.love) return "先寫下這段感情裡你真正需要的一件事，再用對方的實際行動來對照。牌面建議的行動是：" + base;
       if (info.form === "choice" && info.choice) return "把「" + info.choice.left + "」和「" + info.choice.right + "」各寫下一個代價和一個好處，再對照這次的傾向。牌面建議的行動是：" + base;
       if (info.money) return "先核對一件和金錢或收入有關的實際數字，再決定下一步。牌面建議的行動是：" + base;
-      return "把你問的事收成一個今天做得到的小步驟。牌面建議的行動是：" + base;
+      return "收成一個今天做得到的小步驟。牌面建議的行動是：" + base;
     }
 
     function tieSentence(item, position, asked, info) {
       var card = cardByIndex(item.index);
-      var orient = orientLabel(item.reversed);
-      var text = "扣住你的問題「" + asked + "」：" + card.name + "（" + orient + "）" + positionRole(position, card, item.reversed, info);
+      var text = positionRole(position, card, item.reversed, info);
       if (info.form === "yesno") {
         var v = cardVerdict(card, item.reversed, info);
-        text += "就這個位置而言，對「" + info.topic + "」的傾向是「" + verdictLabel(v) + "」。";
+        text += "就這個位置而言，傾向是「" + verdictLabel(v) + "」。";
       } else if (info.form === "choice") {
         var side = choiceSide(card, item.reversed, info);
         if (side === "open") text += "就這個位置而言，兩個選擇都還不宜立刻定案。";
         else text += "就這個位置而言，較支持「" + (side === "left" ? info.choice.left : info.choice.right) + "」。";
       }
       if (card.tone === "hard" || (item.reversed && card.tone !== "good")) {
-        text += "若這張牌讓你不安，先接住自己：它指出的是這一段的阻力或延遲，不是把「" + info.topic + "」判成沒有出路。";
+        text += "這張牌指出的是這一段的阻力或延遲；看清楚之後，就可以選一個較小、今天做得到的回應。";
       }
       return text;
     }
@@ -1613,7 +1611,7 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
         var nextAsked = document.createElement("p");
         nextAsked.className = "next";
         var verdictForNext = info.form === "yesno" ? cardVerdict(card, item.reversed, info) : "";
-        nextAsked.textContent = "針對這個問題的下一步：" + questionNext(info, card, item.reversed, verdictForNext);
+        nextAsked.textContent = "下一步：" + questionNext(info, card, item.reversed, verdictForNext);
         art.appendChild(nextAsked);
         return art;
       }
@@ -1640,32 +1638,29 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       var lead = mode === "daily"
         ? "今天為你抽出的是" + focusCard.name + "（" + orientLabel(focus.reversed) + "）。"
         : "這一組牌是：" + names + "。";
-      if (mode !== "daily" && asked) {
-        lead = "針對你寫下的問題「" + asked + "」，" + lead;
-      }
       var trend;
       if (focusCard.tone === "good" && !focus.reversed) {
-        trend = "就走向來看，事情偏向可以推進，也比較容易出現清楚的進展。";
+        trend = "從這張牌看，事情有推進的空間，進展也會比較容易慢慢清楚起來。";
       } else if (focusCard.tone === "good" && focus.reversed) {
-        trend = "好的方向仍在，只是暫時打折或需要多一點準備。答案不是停住，而是調整之後再走。";
+        trend = "好的方向還在，只是現在需要多一點準備，或先把節奏調穩，再往前會比較踏實。";
       } else if (focusCard.tone === "hard" && !focus.reversed) {
-        trend = "這一段比較不容易，牌面指出壓力、失落或卡住的地方。它是在說明現況，不是宣判沒有出路。";
+        trend = "這一陣子確實不好受，牌面映出壓力、卡住或失落的感覺。先看清卡在哪裡，再選一個你今天做得到的出口。";
       } else if (focusCard.tone === "hard" && focus.reversed) {
-        trend = "困難的牌以逆位出現，表示最緊的地方正在鬆動，或你已經有機會從裡面走出來。";
+        trend = "最緊的那段正在鬆一點，你已經有機會從裡頭走出來；把力氣放在眼前能動的一小步就好。";
       } else if (focus.reversed) {
-        trend = "走向還不明朗，中間有需要調整的地方。把卡住的那一點處理掉，事情仍可以往前。";
+        trend = "方向還沒完全明朗，中間有需要調整的地方。處理掉最卡住的那一點，路會比較好走。";
       } else {
-        trend = "走向介於推進與調整之間。看清現況之後，下一步會比現在清楚。";
+        trend = "現在介於推進與調整之間。把現況看清楚之後，下一步會比現在好選。";
       }
       var hold = "";
       if (hard.length) {
-        hold = "若你覺得這組牌偏重，先讓自己被接住：你不必一次解決全部，也不必把牌面讀成定局。";
+        hold = "若讀起來偏重，先只記一句對你有用的，再把力氣放在下面那一步。";
       } else {
-        hold = "無論問題大小，你都可以帶著這個答案，選一個做得到的下一步。";
+        hold = "帶著這個方向，選一件今天就能動手的小事就好。";
       }
       var revNote = revCount
-        ? "其中有 " + revCount + " 張逆位。逆位表示能量受阻、延遲或轉向內在，仍然要給出答案，而不是凶兆。"
-        : "這組牌都是正位，訊息相對直接。";
+        ? "其中有 " + revCount + " 張逆位，多半表示能量受阻、延遲，或先轉向內在整理。"
+        : "這組牌都是正位，訊息來得比較直接。";
       var next = "可以採取的下一步：" + nextText(focusCard, focus.reversed);
       if (mode !== "daily" && asked) {
         var info = analyzeQuestion(asked);
@@ -1679,7 +1674,7 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
         } else {
           answer = openExplain(focusCard, focus.reversed, info, posLabel);
         }
-        next = "針對這個問題可以採取的下一步：" + questionNext(info, focusCard, focus.reversed, info.form === "yesno" ? cardVerdict(focusCard, focus.reversed, info) : "");
+        next = "可以採取的下一步：" + questionNext(info, focusCard, focus.reversed, info.form === "yesno" ? cardVerdict(focusCard, focus.reversed, info) : "");
         return [lead, answer, hold, revNote, next];
       }
       return [lead, trend, hold, revNote, next];
