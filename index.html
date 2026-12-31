@@ -317,6 +317,27 @@
       text-decoration: none;
       letter-spacing: 0.08em;
     }
+    .end-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .end-nav button {
+      cursor: pointer;
+      padding: 8px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fffdf8;
+      color: var(--gold-deep);
+      letter-spacing: 0.06em;
+    }
+    .end-nav button:hover, .end-nav button:focus-visible {
+      border-color: var(--gold-deep);
+      background: #fff8e8;
+      outline: none;
+    }
     .hidden { display: none !important; }
     @media (max-width: 800px) {
       .entries, .spreads { grid-template-columns: 1fr; }
@@ -441,6 +462,12 @@
         </svg>
         <p class="brand-end-name">療癒圖書館｜陳糖</p>
         <a class="back-home" href="https://www.chantongcandy.com/" target="_top" rel="noopener">回到療癒圖書館</a>
+
+      <nav class="end-nav" aria-label="選擇抽牌方式">
+        <button type="button" data-go="question">占卜抽牌</button>
+        <button type="button" data-go="daily">今日抽牌</button>
+        <button type="button" data-go="intro">是日塔羅牌介紹</button>
+      </nav>
       </div>
     </div>
   </footer>
@@ -1954,6 +1981,8 @@ window.TAROT_SUPPLEMENTS = {"meta":{"status":"draft-not-on-site","source":"/work
       btn.addEventListener("click", function () {
         var go = btn.getAttribute("data-go");
         showView(go);
+        var topEl = document.querySelector("header.site") || document.body;
+        if (topEl && topEl.scrollIntoView) topEl.scrollIntoView({ block: "start" });
         if (go === "question") {
           state.drawn = [];
           $("question-board").innerHTML = "";
